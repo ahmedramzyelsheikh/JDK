@@ -43,6 +43,7 @@
         <module>23-integration-testing/practical/integration-tests-demo</module>
         <module>25-caching-messaging/practical/caching-messaging-demo</module>
         <module>26-microservices/practical/microservices-patterns</module>
+        <module>27-observability/practical/observability-demo</module>
     </modules>
 
     <dependencyManagement>

@@ -1,0 +1,11 @@
+# One container with an OpenTelemetry Collector, Prometheus (metrics), Tempo (traces), Loki (logs) and Grafana.
+# For learning only: no persistence, admin/admin.
+#   docker compose -f topics/27-observability/practical/compose.yaml up -d
+#   ./mvnw -f topics/pom.xml -pl 27-observability/practical/observability-demo spring-boot:run -Dspring-boot.run.profiles=otel
+services:
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000"   # Grafana UI
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP (the app pushes traces and metrics here)
