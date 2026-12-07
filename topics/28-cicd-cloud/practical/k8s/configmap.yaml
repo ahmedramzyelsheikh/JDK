@@ -1,0 +1,11 @@
+# Non-secret configuration as environment variables. Spring Boot's relaxed binding maps
+# APP_ENVIRONMENT -> app.environment, APP_REGION -> app.region. Secrets go in a Secret
+# (better: an external secret manager synced into the cluster), never in Git.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: release-demo-config
+data:
+  APP_ENVIRONMENT: prod
+  APP_REGION: eu-west-1
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info

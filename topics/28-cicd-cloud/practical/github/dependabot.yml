@@ -1,0 +1,19 @@
+# Weekly pull requests that update Maven dependencies, GitHub Actions and Docker base images.
+# Copy to .github/dependabot.yml. CI runs on every one of them, so a green PR is safe to merge.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /topics
+    schedule:
+      interval: weekly
+    groups:
+      spring:
+        patterns: ["org.springframework*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /topics/24-docker/practical
+    schedule:
+      interval: weekly

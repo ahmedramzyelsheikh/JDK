@@ -1,0 +1,84 @@
+# Continuous integration + delivery of the release-demo image. To use it, copy this file to .github/workflows/
+# in a repository. (It lives here so it does not run in this learning repository; WorkflowPolicyTest checks it.)
+#
+#   pull request -> build + test
+#   push to main -> build + test -> image ghcr.io/<owner>/<repo>/release-demo:sha-<commit> and :main
+#   tag v1.2.3   -> build + test -> image :1.2.3 and :1.2
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+# least privilege for the GITHUB_TOKEN; jobs ask for more only where needed
+permissions:
+  contents: read
+
+# a newer push to the same branch cancels the running build
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MODULE: 28-cicd-cloud/practical/release-demo
+  IMAGE: ghcr.io/${{ github.repository }}/release-demo
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: ./mvnw -B -f topics/pom.xml -pl "$MODULE" -am verify
+      - name: Keep test reports when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: topics/${{ env.MODULE }}/target/surefire-reports
+
+  image:
+    needs: test                            # never publish an image whose tests failed
+    if: github.event_name == 'push'        # not for pull requests (and forks have no write token anyway)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write                      # push to GitHub Container Registry
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=main,enable={{is_default_branch}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: topics/24-docker/practical/Dockerfile
+          build-args: MODULE=${{ env.MODULE }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          sbom: true                       # software bill of materials attached to the image
+          provenance: mode=max             # signed build provenance (supply-chain security)

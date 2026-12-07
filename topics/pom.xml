@@ -44,6 +44,7 @@
         <module>25-caching-messaging/practical/caching-messaging-demo</module>
         <module>26-microservices/practical/microservices-patterns</module>
         <module>27-observability/practical/observability-demo</module>
+        <module>28-cicd-cloud/practical/release-demo</module>
     </modules>
 
     <dependencyManagement>

@@ -1,0 +1,84 @@
+# The release-demo service on Kubernetes. Apply all files:  kubectl apply -f topics/28-cicd-cloud/practical/k8s/
+# KubernetesManifestTest checks this file against the real application (probe paths, config keys, timings).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-demo
+  labels:
+    app: release-demo
+spec:
+  replicas: 3                               # more than one: a node or pod can die at any time
+  revisionHistoryLimit: 5                   # old ReplicaSets kept for `kubectl rollout undo`
+  selector:
+    matchLabels:
+      app: release-demo
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                           # start one new pod at a time...
+      maxUnavailable: 0                     # ...and never drop below the desired capacity
+  template:
+    metadata:
+      labels:
+        app: release-demo
+    spec:
+      # > preStop sleep + spring.lifecycle.timeout-per-shutdown-phase, or the pod is killed mid-request
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001                    # numeric: Kubernetes can't verify a non-root *name* like "app"
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # an immutable tag (version or commit), never :latest - otherwise you can't tell or roll back what runs
+          image: ghcr.io/your-org/release-demo:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: release-demo-config
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 512Mi                 # request = limit for memory: no surprise OOM kills under node pressure
+          startupProbe:                     # slow JVM start: liveness waits until this succeeds once
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60            # up to 120 s to start
+          livenessProbe:                    # failing -> container restarted
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:                   # failing -> pod removed from the Service, not restarted
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5                  # let load balancers stop sending traffic before Spring starts shutting down
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp               # Tomcat needs a writable temp dir when the root filesystem is read-only
+      volumes:
+        - name: tmp
+          emptyDir: {}

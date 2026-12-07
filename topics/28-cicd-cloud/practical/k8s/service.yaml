@@ -1,0 +1,12 @@
+# Stable virtual IP + DNS name (release-demo.<namespace>.svc) load-balancing over READY pods only.
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-demo
+spec:
+  selector:
+    app: release-demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
