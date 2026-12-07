@@ -14,7 +14,7 @@ flowchart LR
     C --> D[11-15<br/>Tooling & quality]
     D --> E[16-18<br/>Databases]
     E --> F[19-23<br/>Spring]
-    F --> G[24-29<br/>Production backend]
+    F --> G[24-28<br/>Production backend]
 ```
 
 ## Part 1 — Core topics
@@ -63,4 +63,3 @@ flowchart LR
 | 26 | [Microservices](26-microservices/README.md) | Production backend |
 | 27 | [Observability](27-observability/README.md) | Production backend |
 | 28 | [CI/CD & cloud deployment](28-cicd-cloud/README.md) | Production backend |
-| 29 | [Capstone project](29-capstone/README.md) | Production backend |

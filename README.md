@@ -1,7 +1,7 @@
 # JDK
 Learn Backend Java Path
 
-A complete path to becoming a Java backend developer: **29 topic folders** with theory, diagrams,
+A complete path to becoming a Java backend developer: **28 topic folders** with theory, diagrams,
 the packages/libraries to use (and why), corner cases, interview questions, exercises and runnable,
 tested practicals — plus a small starter Maven project to write your own code in.
 
@@ -11,7 +11,7 @@ tested practicals — plus a small starter Maven project to write your own code 
 
 - JDK 21 (Eclipse Temurin 21 recommended)
 - Maven is optional: the Maven Wrapper (`mvnw` / `mvnw.cmd`) downloads the right version for you.
-- Optional: .NET SDK (C# comparisons in topics 03 and 09), GCC (C/C++ comparison), Docker (topics 23–29).
+- Optional: .NET SDK (C# comparisons in topics 03 and 09), GCC (C/C++ comparison), Docker (topics 23–28).
 
 ## Commands
 
@@ -35,7 +35,7 @@ Maven projects.
 ## Repository layout
 
 ```
-topics/                      the learning material: 01-history ... 29-capstone (see topics/README.md)
+topics/                      the learning material: 01-history ... 28-cicd-cloud (see topics/README.md)
   pom.xml                    parent of every Maven-based practical (Spring Boot 4.1 BOM, Java 21)
 scripts/run-practicals.sh    runs every single-file practical (used by CI)
 src/main/java/com/jdk/       starter project: one package per core topic for your own exercises
@@ -81,7 +81,6 @@ src/test/java/com/jdk/       tests for the starter project
 - [ ] [26 Microservices](topics/26-microservices/README.md): communication, API gateway, resilience
 - [ ] [27 Observability](topics/27-observability/README.md): Actuator, metrics, tracing, structured logs
 - [ ] [28 CI/CD & cloud](topics/28-cicd-cloud/README.md): GitHub Actions, deployment
-- [ ] [29 Capstone](topics/29-capstone/README.md): a complete REST API with auth, DB, tests and Docker
 
 ## Starter project (`src/`)
 
